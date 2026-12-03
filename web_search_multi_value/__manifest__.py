@@ -1,0 +1,22 @@
+# Copyright 2026 MaxRetana
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+{
+    "name": "Web Search Multi Value",
+    "summary": "Search several comma-separated values at once from the search bar",
+    "version": "19.0.1.0.0",
+    "category": "Web",
+    "website": "https://github.com/MaxRetana/odoo_addons_search_multi_value",
+    "author": "MaxRetana",
+    "maintainers": ["MaxRetana"],
+    "license": "LGPL-3",
+    "development_status": "Beta",
+    "depends": ["web"],
+    "assets": {
+        "web.assets_backend": [
+            "web_search_multi_value/static/src/search/**/*",
+        ],
+        "web.assets_unit_tests": [
+            "web_search_multi_value/static/tests/**/*.test.js",
+        ],
+    },
+}
