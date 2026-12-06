@@ -1,1 +1,0 @@
-- MaxRetana (<https://github.com/MaxRetana>)
