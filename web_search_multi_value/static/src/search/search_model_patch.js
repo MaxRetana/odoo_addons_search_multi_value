@@ -1,5 +1,10 @@
+import { Domain } from "@web/core/domain";
+import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 import { SearchModel } from "@web/search/search_model";
+
+// Numbers and dates are excluded: there the comma is part of the value.
+export const MULTI_VALUE_TYPES = ["char", "html", "many2many", "many2one", "one2many", "text"];
 
 patch(SearchModel.prototype, {
     /**
@@ -16,5 +21,86 @@ patch(SearchModel.prototype, {
         }
         this.blockNotification = false;
         this.addAutoCompletionValues(searchItemId, autocompleteValues.at(-1));
+    },
+
+    /**
+     * The id of a hidden search item that looks for each value in all the text
+     * fields of the search view at once. It is created the first time it is
+     * needed. Returns `null` if the search view has less than two of them.
+     *
+     * @returns {number|null}
+     */
+    getAllFieldsSearchItemId() {
+        const existing = Object.values(this.searchItems).find((item) => item.allFieldsItemIds);
+        if (existing) {
+            return existing.id;
+        }
+        const sources = this.getSearchItems(
+            (item) =>
+                item.type === "field" &&
+                !item.allFieldsItemIds &&
+                MULTI_VALUE_TYPES.includes(item.fieldType),
+        );
+        if (sources.length < 2) {
+            return null;
+        }
+        const id = this.nextId;
+        this._createGroupOfSearchItems([
+            {
+                type: "field",
+                fieldName: sources[0].fieldName,
+                fieldType: "char",
+                description: _t("All fields"),
+                // Hidden so that it is not offered as one more field of the view.
+                invisible: "True",
+                allFieldsItemIds: sources.map((source) => source.id),
+            },
+        ]);
+        return id;
+    },
+
+    _getFieldDomain(field, autocompleteValues) {
+        if (!field.allFieldsItemIds) {
+            return super._getFieldDomain(...arguments);
+        }
+        // Each value is looked for in every field, using what each field defines
+        // (its `filter_domain` or operator).
+        const domains = autocompleteValues.map((autocompleteValue) =>
+            Domain.or(
+                field.allFieldsItemIds.map((id) => {
+                    const source = this.searchItems[id];
+                    return super._getFieldDomain(
+                        source,
+                        [
+                            {
+                                ...autocompleteValue,
+                                label: String(autocompleteValue.value),
+                                operator: autocompleteValue.exact
+                                    ? "="
+                                    : source.operator || "ilike",
+                            },
+                        ],
+                    );
+                }),
+            ),
+        );
+        return Domain.or(domains);
+    },
+
+    _getFacets() {
+        const facets = super._getFacets(...arguments);
+        for (const facet of facets) {
+            if (facet.type === "field" && facet.values.length > 1) {
+                facet.tooltip = _t(
+                    "%(title)s: %(values)s\nDouble-click the values to edit the list.",
+                    { title: facet.title, values: facet.values.join(", ") },
+                );
+                facet.title = _t("%(title)s (%(count)s values)", {
+                    title: facet.title,
+                    count: facet.values.length,
+                });
+            }
+        }
+        return facets;
     },
 });

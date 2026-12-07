@@ -12,8 +12,8 @@ Módulos gratuitos (LGPL-3) para mejorar el buscador de Odoo.
 
 ## Flujo de trabajo
 
-`main` y `develop` están protegidas. Cada cambio parte de un issue, con su rama
-creada desde `develop`, y entra por Pull Request.
+Esta rama contiene el código para Odoo 19.0. Cada cambio parte de un issue, con su
+rama creada desde `19.0`, y entra por Pull Request con el título `[19.0][...]`.
 
 ## Autor
 
