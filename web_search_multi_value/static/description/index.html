@@ -1,14 +1,22 @@
 <section class="oe_container">
     <div class="oe_row oe_spaced">
         <h2 class="oe_slogan">Web Search Multi Value</h2>
-        <h3 class="oe_slogan">Search several comma-separated values at once</h3>
+        <h3 class="oe_slogan">Search several values at once</h3>
         <p>
             Paste <code>name1,name2,name3</code> in the search bar and each value is
             searched with the native filter of the field you choose, joined with
             <b>or</b>. No configuration needed.
         </p>
         <img class="img img-fluid" src="screenshot.png" alt="Search bar with three values"/>
-        <p>Wrap a value in double quotes to keep its commas: <code>"Acme, Inc.",Globex</code>.</p>
+        <ul>
+            <li>Paste a column from Excel or Google Sheets: each line is a value.</li>
+            <li>Separate values with commas, semicolons or tabs. Wrap a value in double quotes to keep its separators: <code>"Acme, Inc.",Globex</code>.</li>
+            <li>Start a value with <code>=</code> for an exact match.</li>
+            <li>Works with numbers, dates and selections (separated by semicolons).</li>
+            <li>Look for each value in all the fields at once.</li>
+            <li>See how many values were found and which ones were not.</li>
+            <li>Alt+click a filter to edit the list of values.</li>
+        </ul>
         <p>Free module (LGPL-3). Author: MaxRetana.</p>
     </div>
 </section>
