@@ -1,6 +1,6 @@
-# Conocimiento: búsqueda múltiple en el buscador de Odoo 19
+# Conocimiento: búsqueda múltiple en el buscador de Odoo 15
 
-Módulo `web_search_multi_value`. Issue #1.
+Módulo `web_search_multi_value`. Issues #1 y #25.
 
 ## El problema
 
@@ -68,6 +68,28 @@ El módulo es solo JavaScript: no crea modelos, permisos ni tablas.
 - Pruebas con QUnit en `web.qunit_suite_tests`, no con Hoot.
 - En macOS hay que arrancar con `--limit-memory-hard=0`.
 
+Para las mejoras de la versión 1.1.0:
+
+- **Buscador nuevo** (gráfico y pivote): igual que 16. Los eventos se añaden en
+  `mounted()` y se quitan en `willUnmount()` (no hay `useEffect`), la raíz es
+  `this.el`, `items` no es reactivo (hay que llamar a `render()` tras añadir los
+  elementos) y la fecha se convierte con `{ timezone }` en el parser.
+- **Buscador antiguo** (lista, kanban, formulario): se parchea `_filterSources`
+  (añade una fuente para listas de números, fechas, opciones y "All fields"),
+  `_selectSource` (plan de valores, `=` exacto, aviso) y, en el modelo,
+  `get()` con tres propiedades nuevas (`allFieldsFilterId`, `autoCompleteValues`,
+  `autoCompleteValueDomain`), `addAutoCompletionValues` (guarda `exact`),
+  `_getFacets` (cantidad de valores) y `_getAutoCompletionFilterDomain` (todos los
+  campos). El filtro "All fields" es un filtro `invisible`, como en el nuevo.
+- El aviso de valores no encontrados cuenta con el ORM del modelo: el buscador
+  antiguo no conoce el dominio de la acción, así que en lista, kanban y formulario
+  no se tiene en cuenta (en gráfico y pivote sí).
+- El ORM de 15 no tiene `searchCount`: se llama `orm.call(model, "search_count")`.
+- `_t()` no admite marcadores con nombre: se usa `sprintf(_t("... %(x)s"), {x})`.
+- La notificación no es fija (`sticky`) y las pruebas QUnit usan
+  `makeFakeNotificationService`; el modelo antiguo avisa con
+  `env.services.notification.notify`.
+
 ## Cómo probar
 
 ```bash
@@ -80,6 +102,34 @@ W=~/odev/worktrees/15.0/odoo
 
 Prueba manual: instalar Contactos, escribir dos o tres nombres separados por
 comas y presionar Enter.
+
+## Mejoras de la investigación (issue #25, versión 1.1.0)
+
+Salen de `Investigación módulos de búsqueda con varios valores en Odoo`.
+
+| Mejora | Cómo está hecha |
+|---|---|
+| Pegar desde Excel o Sheets | `search_bar_patch.js` escucha `paste` en el `<input>`; si el texto tiene saltos de línea o tabuladores, lo convierte en `a, b, "c, d"` con `normalizePastedText` y dispara un evento `input` para que Odoo lo procese |
+| Valores no encontrados | `multi_value_report.js` hace un `search_count` (límite 1) por valor, con el dominio del campo y el `domain` de la acción, y muestra una notificación. Máximo 50 valores |
+| Coincidencia exacta | Un `=` antes del valor usa el operador `=`. Se guarda `exact: true` en el valor y la etiqueta lleva el `=`. En campos con `filter_domain` no se aplica: el `=` queda como texto |
+| Más separadores | `,` `;` salto de línea y tabulador, con comillas dobles. `split_search_terms.js` recibe la lista de separadores |
+| Números, fechas y selecciones | Solo se separan por `;` y tabulador (separadores "fuertes"). Odoo no ofrecía el campo si el texto no era un número, por eso se parcha `getItems`. En selecciones cada texto se busca por etiqueta (igual, y si no hay, parecida) |
+| Todos los campos | `getAllFieldsSearchItemId` crea un ítem oculto (`invisible: "True"`) con los ids de los campos de texto de la vista. `_getFieldDomain` lo une con "o" respetando el `filter_domain` de cada campo. El desplegable lo ofrece solo con varios valores |
+| Cantidad y edición | `_getFacets` añade "(N valores)" al título. Doble clic en los valores devuelve la lista al buscador con `joinSearchTerms` |
+
+### Decisiones
+
+| Decisión | Motivo |
+|---|---|
+| El salto de línea solo llega por pegado | El `<input>` del navegador lo elimina al escribir; por eso se intercepta `paste` |
+| No contar contra los otros filtros activos | "No encontrado" significa que no existe en la lista de la vista, no que otro filtro lo oculta |
+| Un ítem oculto en vez de un facet propio | Reutiliza la mecánica nativa de facetas, favoritos y dominios |
+
+### Aprendizajes
+
+- Los ítems de `getItems` solo existen si el texto se puede interpretar en el tipo del campo; para listas de números hubo que devolver un ítem propio.
+- `Hoot` no puede escribir `\n` con `editSearch` (el input lo borra): se prueba con tabuladores y con un evento `paste` real.
+- En las pruebas, `mockService("notification", ...)` permite comprobar el aviso sin montar el contenedor de notificaciones.
 
 ## Camino a la OCA
 
@@ -100,3 +150,9 @@ Pendiente al preparar el Pull Request:
    genera automáticamente desde `readme/`.
 5. Correr el `pre-commit` de OCA/web y corregir lo que marque.
 6. Hacer un solo commit: `[ADD] web_search_multi_value`.
+
+## Siguientes versiones
+
+- Portar estas mejoras a 15, 16, 17, 18 y 20 (épico #27).
+- Buscar cada valor al desplegar un campo relacional.
+- CI en GitHub Actions (issue #26).
