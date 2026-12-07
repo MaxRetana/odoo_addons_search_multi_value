@@ -14,6 +14,7 @@
     "assets": {
         "web.assets_backend": [
             "web_search_multi_value/static/src/search/**/*",
+            "web_search_multi_value/static/src/legacy/**/*",
         ],
         "web.qunit_suite_tests": [
             "web_search_multi_value/static/tests/**/*_tests.js",

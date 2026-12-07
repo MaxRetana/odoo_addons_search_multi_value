@@ -51,6 +51,15 @@ El módulo es solo JavaScript: no crea modelos, permisos ni tablas.
 
 ## Diferencias de Odoo 15 con 19
 
+- **Dos buscadores.** En Odoo 15 solo las vistas gráfico y pivote usan el
+  buscador nuevo (`@web/search`). Lista, kanban y formulario siguen con el
+  antiguo (`web/static/src/legacy/js/control_panel`). Por eso el módulo parchea
+  los dos: `static/src/search/` y `static/src/legacy/`. Las pruebas del buscador
+  nuevo pasaban, pero en Contactos (vista de lista) no funcionaba hasta probarlo
+  en el navegador.
+- En el buscador antiguo se parchea `_selectSource` y el modelo recibe
+  `addMultipleAutoCompletionValues`, un solo `dispatch` para que la vista se
+  recargue una vez.
 - OWL 1: `patch()` pide un nombre y se llama al original con `this._super`.
 - Los elementos de la lista no traen el tipo de campo: se obtiene del elemento
   de búsqueda.
