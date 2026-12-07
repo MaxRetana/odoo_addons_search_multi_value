@@ -9,22 +9,22 @@ Odoo está en su propia rama.**
 
 | Odoo | Rama | Estado |
 |---|---|---|
-| 20.0 | — | Planeada |
+| 20.0 | [`20.0`](../../tree/20.0) | Disponible |
 | 19.0 | [`19.0`](../../tree/19.0) | Disponible |
-| 18.0 | — | Planeada |
-| 17.0 | — | Planeada |
-| 16.0 | — | Planeada |
-| 15.0 | — | Planeada |
+| 18.0 | [`18.0`](../../tree/18.0) | Disponible |
+| 17.0 | [`17.0`](../../tree/17.0) | Disponible |
+| 16.0 | [`16.0`](../../tree/16.0) | Disponible |
+| 15.0 | [`15.0`](../../tree/15.0) | Disponible |
 
 ## Módulos
 
 | Módulo | Qué hace | Versiones |
 |---|---|---|
-| `web_search_multi_value` | Busca varios valores separados por comas desde el buscador | [19.0](../../tree/19.0/web_search_multi_value) |
+| `web_search_multi_value` | Busca varios valores separados por comas desde el buscador | [20.0](../../tree/20.0/web_search_multi_value), [19.0](../../tree/19.0/web_search_multi_value), [18.0](../../tree/18.0/web_search_multi_value), [17.0](../../tree/17.0/web_search_multi_value), [16.0](../../tree/16.0/web_search_multi_value), [15.0](../../tree/15.0/web_search_multi_value) |
 
 ## Cómo usar
 
-Clona la rama de tu versión de Odoo y agrega la carpeta a tu `addons_path`:
+Clona la rama de tu versión de Odoo y agrega la carpeta a tu `addons_path` (cambia `19.0` por tu versión):
 
 ```bash
 git clone -b 19.0 https://github.com/MaxRetana/odoo_addons_search_multi_value.git
