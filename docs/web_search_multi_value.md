@@ -1,6 +1,6 @@
-# Conocimiento: búsqueda múltiple en el buscador de Odoo 19
+# Conocimiento: búsqueda múltiple en el buscador de Odoo 16
 
-Módulo `web_search_multi_value`. Issue #1.
+Módulo `web_search_multi_value`. Issues #1 y #24.
 
 ## El problema
 
@@ -58,6 +58,23 @@ El módulo es solo JavaScript: no crea modelos, permisos ni tablas.
 - Los archivos JavaScript necesitan la cabecera `/** @odoo-module **/`.
 - Pruebas con QUnit en `web.qunit_suite_tests`, no con Hoot.
 
+Para las mejoras de la versión 1.1.0:
+
+- El buscador no tiene `getItems()`: `computeState()` arma todos los elementos
+  en un solo bucle. Después de llamar al original, el parche añade un elemento
+  para los campos donde el texto es una lista de números, fechas u opciones, y
+  la opción "All fields". Por eso el valor se convierte con una copia de
+  `parseValue` (el parser registrado y `serializeDate`).
+- `_t()` no admite marcadores con nombre: se usa `sprintf(_t("... %(x)s"), {x})`.
+- `this._super` solo existe mientras corre la parte síncrona del método. En
+  `computeState`, que es `async`, se llama al original con `await` en la primera
+  línea y no se vuelve a usar `_super` después.
+- La faceta no usa `facet.tooltip` y la lista no termina con "Add Custom Filter".
+- El aviso de valores no encontrados no es fijo (`sticky`): en 16 la notificación se
+  dibuja encima del buscador y lo taparía hasta cerrarla.
+- En las pruebas QUnit, `makeFakeNotificationService` captura el aviso de valores
+  no encontrados y un `ClipboardEvent` con `DataTransfer` simula el pegado.
+
 ## Cómo probar
 
 ```bash
@@ -70,6 +87,34 @@ W=~/odev/worktrees/16.0/odoo
 
 Prueba manual: instalar Contactos, escribir dos o tres nombres separados por
 comas y presionar Enter.
+
+## Mejoras de la investigación (issue #24, versión 1.1.0)
+
+Salen de `Investigación módulos de búsqueda con varios valores en Odoo`.
+
+| Mejora | Cómo está hecha |
+|---|---|
+| Pegar desde Excel o Sheets | `search_bar_patch.js` escucha `paste` en el `<input>`; si el texto tiene saltos de línea o tabuladores, lo convierte en `a, b, "c, d"` con `normalizePastedText` y dispara un evento `input` para que Odoo lo procese |
+| Valores no encontrados | `multi_value_report.js` hace un `search_count` (límite 1) por valor, con el dominio del campo y el `domain` de la acción, y muestra una notificación. Máximo 50 valores |
+| Coincidencia exacta | Un `=` antes del valor usa el operador `=`. Se guarda `exact: true` en el valor y la etiqueta lleva el `=`. En campos con `filter_domain` no se aplica: el `=` queda como texto |
+| Más separadores | `,` `;` salto de línea y tabulador, con comillas dobles. `split_search_terms.js` recibe la lista de separadores |
+| Números, fechas y selecciones | Solo se separan por `;` y tabulador (separadores "fuertes"). Odoo no ofrecía el campo si el texto no era un número, por eso se parcha `getItems`. En selecciones cada texto se busca por etiqueta (igual, y si no hay, parecida) |
+| Todos los campos | `getAllFieldsSearchItemId` crea un ítem oculto (`invisible: "True"`) con los ids de los campos de texto de la vista. `_getFieldDomain` lo une con "o" respetando el `filter_domain` de cada campo. El desplegable lo ofrece solo con varios valores |
+| Cantidad y edición | `_getFacets` añade "(N valores)" al título. Doble clic en los valores devuelve la lista al buscador con `joinSearchTerms` |
+
+### Decisiones
+
+| Decisión | Motivo |
+|---|---|
+| El salto de línea solo llega por pegado | El `<input>` del navegador lo elimina al escribir; por eso se intercepta `paste` |
+| No contar contra los otros filtros activos | "No encontrado" significa que no existe en la lista de la vista, no que otro filtro lo oculta |
+| Un ítem oculto en vez de un facet propio | Reutiliza la mecánica nativa de facetas, favoritos y dominios |
+
+### Aprendizajes
+
+- Los ítems de `getItems` solo existen si el texto se puede interpretar en el tipo del campo; para listas de números hubo que devolver un ítem propio.
+- `Hoot` no puede escribir `\n` con `editSearch` (el input lo borra): se prueba con tabuladores y con un evento `paste` real.
+- En las pruebas, `mockService("notification", ...)` permite comprobar el aviso sin montar el contenedor de notificaciones.
 
 ## Camino a la OCA
 
@@ -90,3 +135,9 @@ Pendiente al preparar el Pull Request:
    genera automáticamente desde `readme/`.
 5. Correr el `pre-commit` de OCA/web y corregir lo que marque.
 6. Hacer un solo commit: `[ADD] web_search_multi_value`.
+
+## Siguientes versiones
+
+- Portar estas mejoras a 15, 16, 17, 18 y 20 (épico #27).
+- Buscar cada valor al desplegar un campo relacional.
+- CI en GitHub Actions (issue #26).
