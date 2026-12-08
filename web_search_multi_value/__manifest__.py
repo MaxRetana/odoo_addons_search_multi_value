@@ -2,8 +2,8 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 {
     "name": "Web Search Multi Value",
-    "summary": "Search several comma-separated values at once from the search bar",
-    "version": "20.0.1.0.0",
+    "summary": "Search several values at once, paste spreadsheet columns, find what is missing",
+    "version": "20.0.1.1.0",
     "category": "Web",
     "website": "https://github.com/MaxRetana/odoo_addons_search_multi_value",
     "author": "MaxRetana",
